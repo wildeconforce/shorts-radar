@@ -457,7 +457,7 @@
     var after=new Date(Date.now()-daysMap[state.period]*864e5).toISOString();
     var sUrl="https://www.googleapis.com/youtube/v3/search"
       +"?part=snippet&type=video&videoDuration="+(state.ctype==="long"?"medium":"short")+"&order=viewCount&maxResults=50"
-      +"&q="+encodeURIComponent(state.ctype==="long"?(state.region==="KR"?"영상":"video"):"#Shorts")
+      +"&q="+encodeURIComponent(state.ctype==="long"?(state.region==="KR"?"영상":"video"):(state.region==="KR"?"쇼츠":"#Shorts"))
       +"&publishedAfter="+encodeURIComponent(after)
       +"&regionCode="+state.region
       +(state.region==="KR"?"&relevanceLanguage=ko":"")
@@ -486,6 +486,7 @@
         if(!x.embeddable||!durOK(x.dur))return false;
         var hay=(x.title+" "+x.channel).toLowerCase();
         for(var i=0;i<BLACK.length;i++){if(hay.indexOf(BLACK[i])>=0)return false;}
+        if(state.region==="KR"&&!/[가-힣]/.test(x.title+" "+x.channel))return false;   /* 한국 지역=한글 포함만 (글로벌 도배 방지) */
         return true;
       });
       state.items=items;
