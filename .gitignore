@@ -1,0 +1,10 @@
+# OS / editor
+.DS_Store
+Thumbs.db
+*.swp
+.vscode/
+.idea/
+
+# 로컬 실험/백업 (실 도구는 index.html 하나면 충분)
+*.bak
+*.local.html

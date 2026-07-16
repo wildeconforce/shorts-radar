@@ -1,0 +1,1026 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SHORTS RADAR Creator Engine — 뜨는 쇼츠를 내 콘텐츠로</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<style>
+  :root{
+    --paper:#121110; --card:#1C1A18; --line:#2C2926;
+    --txt:#F2EFE9; --mute:#8F897E; --hot:#FF4D3A; --ok:#3DDC97; --radius:12px;
+    --save:#F5A524; --ana:#7C5CFF; --tool:#3DDC97;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  @media (prefers-reduced-motion: reduce){*{transition:none!important;animation:none!important}}
+  body{font-family:"Pretendard Variable",Pretendard,-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;
+    background:var(--paper);color:var(--txt);font-size:15px;line-height:1.5;-webkit-font-smoothing:antialiased}
+  a{color:inherit;text-decoration:none}
+  button{font:inherit;cursor:pointer;background:none;border:none;color:inherit}
+  button:focus-visible,input:focus-visible,select:focus-visible,[role=button]:focus-visible{outline:2px solid var(--hot);outline-offset:2px}
+
+  header{position:sticky;top:0;z-index:20;background:rgba(18,17,16,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+  .head-top{max-width:1240px;margin:0 auto;padding:14px 20px 10px;display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
+  .brand{font-weight:800;font-size:19px;letter-spacing:-.02em;display:flex;align-items:center;gap:9px}
+  .brand .mark{width:9px;height:14px;background:var(--hot);border-radius:3px}
+  .brand small{font-weight:500;font-size:12px;color:var(--mute);letter-spacing:.05em}
+  .head-meta{margin-left:auto;font-size:12px;color:var(--mute);font-variant-numeric:tabular-nums}
+  .head-ctrl{max-width:1240px;margin:0 auto;padding:0 20px 12px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  select{font:inherit;font-size:13px;font-weight:600;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:7px 10px;color:var(--txt)}
+  .btn{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:700;border:1px solid var(--hot);border-radius:8px;padding:7px 14px;background:var(--hot);color:#fff;transition:opacity .15s}
+  .btn:hover{opacity:.85}.btn:disabled{opacity:.4;cursor:default}
+  .btn.ghost{background:transparent;color:var(--txt);border-color:var(--line)}
+  .btn-play{font-size:14px;font-weight:800;padding:8px 20px}
+  .keybar{
+    max-width:1240px;margin:0 auto;padding:12px 20px 0;
+    display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end;
+  }
+  .key-field{display:flex;flex-direction:column;gap:4px;flex:1;min-width:230px}
+  .key-field label{font-size:11.5px;font-weight:700;color:var(--mute);letter-spacing:.02em}
+  .key-field label b{color:var(--ok)}
+  .key-field input,.key-field select{
+    font:inherit;font-size:13px;background:var(--card);border:1px solid var(--line);
+    border-radius:8px;padding:8px 10px;color:var(--txt);width:100%;
+  }
+  .key-field .row{display:flex;gap:6px}
+  .key-field .row select{width:120px;flex:none}
+  .keybar .btn{padding:9px 16px}
+  .key-note{max-width:1240px;margin:6px auto 0;padding:0 20px;font-size:11.5px;color:var(--mute);display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+  .key-note b{color:var(--save)}
+  .key-note button{font-size:11.5px;font-weight:700;color:var(--mute);border:1px solid var(--line);border-radius:6px;padding:3px 9px}
+  .key-note button:hover{border-color:var(--hot);color:var(--txt)}
+
+  .statusbar{max-width:1240px;margin:0 auto;padding:12px 20px 0;font-size:12.5px;color:var(--mute);display:flex;gap:8px;align-items:center;font-variant-numeric:tabular-nums;flex-wrap:wrap}
+  .statusbar .live{width:7px;height:7px;border-radius:50%;background:var(--hot);flex:none}
+  .statusbar .live.ok{background:var(--ok)}
+  .statusbar .live.pulse{animation:pulse 1s infinite alternate}
+  @keyframes pulse{from{opacity:.3}to{opacity:1}}
+
+  main{max-width:1240px;margin:0 auto;padding:16px 20px 20px}
+  .grid{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(170px,1fr))}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;display:flex;flex-direction:column;text-align:left;transition:transform .12s,border-color .12s;position:relative}
+  .card:hover{transform:translateY(-3px);border-color:var(--hot)}
+  .thumb{position:relative;aspect-ratio:9/16;background:#000;display:block;overflow:hidden}
+  .thumb img{width:100%;height:100%;object-fit:cover;display:block}
+  /* v1.4 롱폼: 카드·시청 화면을 16:9로 */
+  body.long .thumb{aspect-ratio:16/9}
+  body.long .stage{aspect-ratio:16/9;height:auto;width:min(94vw,1040px)}
+  .rank{position:absolute;top:8px;left:8px;background:rgba(14,13,11,.85);color:#fff;font-size:11.5px;font-weight:800;padding:3px 8px;border-radius:6px;font-variant-numeric:tabular-nums;z-index:2}
+  .rank.top{background:var(--hot)}
+  .dur{position:absolute;bottom:8px;right:8px;background:rgba(14,13,11,.85);color:#fff;font-size:11px;font-weight:600;padding:2px 6px;border-radius:5px;font-variant-numeric:tabular-nums;z-index:2}
+  .playhint{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;opacity:0;transition:opacity .15s;background:rgba(14,13,11,.35)}
+  .card:hover .playhint{opacity:1}
+  .playhint span{width:46px;height:46px;border-radius:50%;background:var(--hot);display:flex;align-items:center;justify-content:center;font-size:18px;color:#fff;padding-left:3px}
+
+  /* 카드 호버 액션 레이어 */
+  .card-actions{position:absolute;left:0;right:0;bottom:0;display:flex;flex-wrap:wrap;gap:4px;padding:7px;z-index:4;
+    background:linear-gradient(transparent,rgba(14,13,11,.94));opacity:0;transform:translateY(8px);transition:opacity .15s,transform .15s;pointer-events:none}
+  .card:hover .card-actions{opacity:1;transform:none;pointer-events:auto}
+  .card-actions button{font-size:11px;font-weight:700;padding:4px 8px;border-radius:6px;background:rgba(28,26,24,.92);border:1px solid var(--line);color:var(--txt);transition:all .12s}
+  .card-actions button:hover{background:var(--line)}
+  .card-actions button[data-action="save"]{color:var(--save);border-color:rgba(245,165,36,.5)}
+  .card-actions button[data-action="save"]:hover{background:rgba(245,165,36,.18)}
+  .card-actions button[data-action="analyze"]{color:var(--ana);border-color:rgba(124,92,255,.5)}
+  .card-actions button[data-action="analyze"]:hover{background:rgba(124,92,255,.2)}
+  .card-actions button.saved{color:var(--save);opacity:.6}
+  /* 터치 기기: 액션 항상 표시 */
+  @media (hover:none){
+    .card-actions{position:static;opacity:1;transform:none;pointer-events:auto;background:rgba(20,19,18,.6);padding:8px}
+    .card:hover .playhint,.playhint{opacity:0}
+  }
+  .body{padding:10px 12px 12px;display:flex;flex-direction:column;gap:5px;flex:1}
+  .title{font-size:13px;font-weight:700;line-height:1.35;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:2.7em}
+  .meta{font-size:11.5px;color:var(--mute);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .nums{display:flex;gap:10px;align-items:baseline;margin-top:auto}
+  .velo{font-size:14px;font-weight:800;color:var(--hot);font-variant-numeric:tabular-nums}
+  .velo small{font-size:10px;font-weight:600;color:var(--mute);margin-left:2px}
+  .views{font-size:12px;font-weight:600;color:var(--mute);font-variant-numeric:tabular-nums}
+
+  .notice{background:var(--card);border:1px dashed var(--line);border-radius:var(--radius);padding:40px 24px;text-align:center;color:var(--mute);font-size:14px;line-height:1.8}
+  .notice strong{color:var(--txt)}
+  .fail-opts{margin-top:14px;display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+  .fail-opts .add{font-size:12.5px;font-weight:700;border:1px solid var(--line);border-radius:8px;padding:8px 14px;color:var(--txt)}
+  .fail-opts .add:hover{border-color:var(--hot)}
+  .fail-opts .add.k{border-color:var(--ok);color:var(--ok)}
+
+  /* 저장한 아이디어 보드 */
+  .idea-board{max-width:1240px;margin:8px auto 0;padding:20px;border-top:1px solid var(--line)}
+  .board-head{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+  .board-head h2{font-size:17px;font-weight:800;letter-spacing:-.01em;display:flex;align-items:center;gap:8px}
+  .board-head h2 .ic{color:var(--save)}
+  .board-head #ideaCount{font-size:12px;font-weight:700;color:var(--paper);background:var(--save);border-radius:20px;padding:2px 9px;font-variant-numeric:tabular-nums}
+  .board-tools{margin-left:auto;display:flex;gap:8px}
+  .board-tools button{font-size:12.5px;font-weight:700;border:1px solid var(--line);border-radius:8px;padding:7px 12px;color:var(--txt)}
+  #exportIdeas{border-color:rgba(61,220,151,.5);color:var(--tool)}
+  #exportIdeas:hover{background:rgba(61,220,151,.14)}
+  #clearIdeas:hover{border-color:var(--hot);color:var(--hot)}
+  #ideaList{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(300px,1fr))}
+  .idea{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:14px;display:flex;flex-direction:column;gap:8px}
+  .idea-title{font-size:13.5px;font-weight:700;line-height:1.4;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  .idea-meta{font-size:11.5px;color:var(--mute);font-variant-numeric:tabular-nums}
+  .idea-meta .v{color:var(--hot);font-weight:700}
+  .idea input{font:inherit;font-size:12px;background:var(--paper);border:1px solid var(--line);border-radius:7px;padding:6px 9px;color:var(--txt);width:100%}
+  .idea input::placeholder{color:var(--mute)}
+  .idea-btns{display:flex;flex-wrap:wrap;gap:5px;margin-top:2px}
+  .idea-btns button{font-size:11.5px;font-weight:700;border:1px solid var(--line);border-radius:6px;padding:5px 9px;color:var(--txt)}
+  .idea-btns button[data-iact="analyze"]{color:var(--ana);border-color:rgba(124,92,255,.45)}
+  .idea-btns button[data-iact="convert"]{color:var(--save);border-color:rgba(245,165,36,.45)}
+  .idea-btns button[data-iact="del"]{color:var(--mute)}
+  .idea-btns button[data-iact="del"]:hover{color:var(--hot);border-color:var(--hot)}
+  .idea-btns button:hover{background:var(--line)}
+  .board-empty{grid-column:1/-1;background:transparent;border:1px dashed var(--line);border-radius:var(--radius);padding:28px;text-align:center;color:var(--mute);font-size:13px;line-height:1.7}
+
+  .theater{position:fixed;inset:0;z-index:50;background:rgba(10,9,8,.96);display:none;align-items:center;justify-content:center;gap:22px}
+  .theater.open{display:flex}
+  .stage{height:min(92vh,860px);aspect-ratio:9/16;max-width:94vw;background:#000;border-radius:14px;overflow:hidden;position:relative;box-shadow:0 20px 80px rgba(0,0,0,.6)}
+  .stage iframe{width:100%;height:100%;border:0;display:block}
+  .t-info{position:absolute;left:0;right:0;bottom:0;padding:14px 16px 12px;background:linear-gradient(transparent,rgba(0,0,0,.8));font-size:13px;pointer-events:none}
+  .t-info .t-title{font-weight:700;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  .t-info .t-meta{font-size:11.5px;color:#CFC9BE;margin-top:3px}
+  .t-side{display:flex;flex-direction:column;gap:12px}
+  .t-btn{width:48px;height:48px;border-radius:50%;background:var(--card);border:1px solid var(--line);font-size:17px;display:flex;align-items:center;justify-content:center;transition:all .15s}
+  .t-btn:hover{border-color:var(--hot);transform:scale(1.08)}
+  .t-btn.auto.on{background:var(--hot);border-color:var(--hot)}
+  .t-count{text-align:center;font-size:12px;color:var(--mute);font-variant-numeric:tabular-nums}
+  @media (max-width:640px){.theater{flex-direction:column;gap:10px;padding:10px}.stage{height:min(78vh,760px)}.t-side{flex-direction:row}}
+
+  /* 분석 모달 */
+  .analysis-modal{position:fixed;inset:0;z-index:60;background:rgba(10,9,8,.9);display:none;align-items:flex-start;justify-content:center;padding:40px 16px;overflow-y:auto}
+  .analysis-modal.open{display:flex}
+  .analysis-box{background:var(--card);border:1px solid var(--line);border-radius:16px;max-width:640px;width:100%;padding:22px;box-shadow:0 20px 80px rgba(0,0,0,.6)}
+  .ana-head{display:flex;align-items:flex-start;gap:12px;margin-bottom:6px}
+  .ana-head h2{font-size:16px;font-weight:800;line-height:1.35;flex:1}
+  .ana-head button{font-size:18px;color:var(--mute);width:32px;height:32px;border-radius:8px;flex:none}
+  .ana-head button:hover{background:var(--line);color:var(--txt)}
+  .ana-sub{font-size:11.5px;color:var(--mute);margin-bottom:16px;font-variant-numeric:tabular-nums}
+  .ana-grid{display:flex;flex-direction:column;gap:12px;margin-bottom:16px}
+  .ana-row{display:flex;flex-direction:column;gap:3px}
+  .ana-row .k{font-size:11px;font-weight:700;color:var(--ana);letter-spacing:.03em}
+  .ana-row .val{font-size:13.5px;line-height:1.5}
+  .ana-chip{display:inline-block;font-size:12px;font-weight:800;color:var(--paper);background:var(--ana);border-radius:20px;padding:2px 12px}
+  .convert-wrap{margin-top:4px}
+  .convert-wrap .k{font-size:11px;font-weight:700;color:var(--save);letter-spacing:.03em;margin-bottom:6px}
+  #convertPre{background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:14px;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12px;line-height:1.65;white-space:pre-wrap;word-break:break-word;max-height:320px;overflow-y:auto;color:var(--txt)}
+  .ana-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+  .ana-actions button{font-size:12.5px;font-weight:700;border:1px solid var(--line);border-radius:8px;padding:8px 14px;color:var(--txt)}
+  #copyAnalysis:hover{border-color:var(--ana);color:var(--ana)}
+  #copyConvert{border-color:rgba(245,165,36,.5);color:var(--save)}
+  #copyConvert:hover{background:rgba(245,165,36,.14)}
+  #saveAnalysis{border-color:rgba(61,220,151,.5);color:var(--tool)}
+  #saveAnalysis:hover{background:rgba(61,220,151,.14)}
+
+  details.panel{max-width:1240px;margin:20px auto 0;padding:0 20px;font-size:12.5px;color:var(--mute)}
+  details.panel summary{cursor:pointer;font-weight:600}
+  .panel-box{margin-top:10px;background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:16px}
+  .panel-box input{width:min(340px,100%);font:inherit;font-size:13px;background:var(--paper);border:1px solid var(--line);border-radius:8px;padding:8px 10px;color:var(--txt)}
+  .panel-box .add{margin-left:6px;font-size:12.5px;font-weight:700;border:1px solid var(--txt);border-radius:8px;padding:7px 12px}
+  .inst-list{margin-top:10px;display:flex;flex-wrap:wrap;gap:6px}
+  .inst-list span{background:var(--paper);border:1px solid var(--line);border-radius:6px;padding:3px 9px;font-size:11.5px}
+  .inst-list span.dead{opacity:.4;text-decoration:line-through}
+  footer{max-width:1240px;margin:0 auto;padding:24px 20px 40px;font-size:11.5px;color:var(--mute);border-top:1px solid var(--line);line-height:1.7}
+  footer b{color:var(--txt)}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="head-top">
+    <div class="brand"><span class="mark"></span>SHORTS · LONG RADAR <small>Creator Engine · by VERICUM LAB · v1.4 (2026-07-11)</small></div>
+    <div class="head-meta" id="stamp">—</div>
+  </div>
+  <div class="head-ctrl">
+    <select id="period" aria-label="기간">
+      <option value="today">오늘</option>
+      <option value="week" selected>이번 주</option>
+      <option value="month">이번 달</option>
+    </select>
+    <select id="region" aria-label="지역">
+      <option value="KR" selected>🇰🇷 한국</option>
+      <option value="US">🇺🇸 미국</option>
+      <option value="JP">🇯🇵 일본</option>
+    </select>
+    <select id="sort" aria-label="정렬">
+      <option value="velocity" selected>속도순 (일평균)</option>
+      <option value="views">조회수순</option>
+    </select>
+    <select id="ctype" aria-label="형식">
+      <option value="shorts" selected>🎬 숏츠</option>
+      <option value="long">🎞 롱폼</option>
+    </select>
+    <label id="indieWrap" title="JTBC·KBS·연합뉴스 등 방송/뉴스/기업 채널 제외" style="display:inline-flex;align-items:center;gap:6px;font-size:13px;color:#cfd3dc;cursor:pointer;user-select:none;white-space:nowrap">
+      <input type="checkbox" id="indieOnly" style="width:15px;height:15px;accent-color:#ff3b30;cursor:pointer"> 개인만
+    </label>
+    <button class="btn ghost" id="refresh">↻ 새로고침</button>
+    <button class="btn btn-play" id="playAll" style="margin-left:auto">▶ 1위부터 연속 시청</button>
+  </div>
+</header>
+
+<div class="keybar">
+  <div class="key-field">
+    <label>YouTube API 키 <b>(넣으면 안정 모드 — 무료 서버가 죽어도 작동)</b></label>
+    <input id="ytKey" type="password" placeholder="AIza... · 키의 프로젝트에 YouTube Data API v3 활성화 필요">
+  </div>
+  <div class="key-field">
+    <label>확장 키 보관 (인스타 · 틱톡 등 — 연결 준비 중)</label>
+    <div class="row">
+      <select id="extType"><option>Instagram</option><option>TikTok</option><option>기타</option></select>
+      <input id="extKey" type="password" placeholder="추후 연결용 · 지금은 저장만 됩니다">
+    </div>
+  </div>
+  <button class="btn" id="keySave">키 저장</button>
+</div>
+<div class="key-note">
+  <span><b>보안</b> 키는 이 브라우저의 localStorage에만 저장됩니다. 공용 PC에서는 사용 후 키 삭제를 권장합니다.</span>
+  <button id="keyClear">저장된 키 삭제</button>
+</div>
+
+<div class="statusbar"><span class="live pulse" id="liveDot"></span><span id="status">준비 중…</span></div>
+
+<main>
+  <div class="grid" id="grid"></div>
+  <div id="empty" class="notice" style="display:none"></div>
+</main>
+
+<section class="idea-board" id="ideaBoard">
+  <div class="board-head">
+    <h2><span class="ic">★</span> 저장한 아이디어 <span id="ideaCount">0</span></h2>
+    <div class="board-tools">
+      <button id="exportIdeas">⬇ CSV 내보내기</button>
+      <button id="clearIdeas">전체 삭제</button>
+    </div>
+  </div>
+  <div id="ideaList"></div>
+</section>
+
+<details class="panel">
+  <summary>▸ 연결이 안 될 때 (데이터 소스 추가)</summary>
+  <div class="panel-box">
+    <p style="margin-bottom:8px">API키 없이 공개 인스턴스에서 데이터를 가져옵니다. 전부 연결 실패하면 <a href="https://api.invidious.io" target="_blank" rel="noopener" style="text-decoration:underline">api.invidious.io</a>에서 살아있는 주소를 골라 추가하세요.</p>
+    <input id="instInput" type="url" placeholder="https://inv.example.com">
+    <button class="add" id="instAdd">추가</button>
+    <div class="inst-list" id="instList"></div>
+  </div>
+</details>
+
+<footer>
+  <b>사용법</b> — 카드 클릭 또는 ▶ 연속 시청: 영상이 끝나면 자동으로 다음 쇼츠, ←→ 키 이동, ESC 닫기 · 속도 = 조회수 ÷ 업로드 후 경과일 · 재생 불가 영상은 자동 스킵<br>
+  <b>크리에이터 기능</b> — 카드에 마우스를 올리면 재생·원본·제목복사·아이디어저장·분석 버튼이 뜹니다. ★저장한 아이디어는 아래 보드에 모이고 CSV로 내보낼 수 있습니다. [분석]은 제목 패턴을 규칙 기반으로 해석해 "내 콘텐츠로 변환" 템플릿(제목 후보·15초 대본·5컷 스토리보드)을 만들어 줍니다.<br>
+  <b>두 가지 모드</b> — 키 없이: 무료 공개 서버 (설치 제로, 대신 서버가 자주 죽음) / YouTube API 키 입력: 공식 데이터로 안정 작동 (키는 이 브라우저에만 저장, 구글 외 전송 없음) · 확장 키 칸은 인스타·틱톡 연동 준비용 보관함입니다<br>
+  <b>VERICUM LAB</b> — AI 제작 파이프라인 실험실에서 만들었습니다.
+</footer>
+
+<div class="theater" id="theater" role="dialog" aria-label="쇼츠 시청">
+  <div class="stage">
+    <div id="playerHost"></div>
+    <div class="t-info"><div class="t-title" id="tTitle"></div><div class="t-meta" id="tMeta"></div></div>
+  </div>
+  <div class="t-side">
+    <button class="t-btn" id="tClose" title="닫기 (ESC)">✕</button>
+    <button class="t-btn" id="tPrev" title="이전 (←)">↑</button>
+    <button class="t-btn" id="tNext" title="다음 (→)">↓</button>
+    <button class="t-btn auto on" id="tAuto" title="끝나면 자동 다음">⟳</button>
+    <div class="t-count" id="tCount">—</div>
+  </div>
+</div>
+
+<div class="analysis-modal" id="analysisModal" role="dialog" aria-label="쇼츠 분석">
+  <div class="analysis-box">
+    <div class="ana-head">
+      <h2 id="analysisTitle"></h2>
+      <button id="analysisClose" title="닫기 (ESC)">✕</button>
+    </div>
+    <div class="ana-sub" id="analysisSub"></div>
+    <div id="analysisBody"></div>
+    <div class="ana-actions">
+      <button id="copyAnalysis">⧉ 분석 복사</button>
+      <button id="copyConvert">⧉ 변환 템플릿 복사</button>
+      <button id="saveAnalysis">★ 아이디어에 저장</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  "use strict";
+
+  var INSTANCES=[
+    "https://yt.chocolatemoo53.com",
+    "https://inv.zoomerville.com"
+  ];
+  var BLACK=["19금","성인","adult","porn","야동","onlyfans","벗방","gangb"];
+  /* v1.4 개인만 필터 — 기관/기업/방송/뉴스 채널 판별 키워드 (채널명·제목 소문자 대조).
+     방송사·뉴스사는 이름으로, 그 외는 강한 기업 표식으로. 'tv'·'채널' 단독은 개인 크리에이터
+     오탐이 많아 일부러 제외. 필요하면 이 배열만 손보면 됨. */
+  var INSTITUTIONAL=[
+    "jtbc","kbs","mbc","sbs","ytn","mbn","tv조선","tvchosun","채널a","channel a","channela",
+    "연합뉴스","yonhap","뉴스1","뉴스원","newsis","뉴시스","한겨레","조선일보","중앙일보","동아일보",
+    "스브스","비디오머그","문화방송","이데일리","머니투데이","한국경제","매일경제","ebs","obs","kbc",
+    "arirang","아리랑","국방부","대통령실","외교부","경찰청","소방청","기상청",
+    "뉴스","news","방송","broadcast","공식","official","엔터테인먼트","entertainment","엔터테인","미디어",
+    " media","스튜디오","studios","네트워크","network","레코드","records","주식회사","㈜","그룹 공식",
+    "공사","재단","협회","위원회","정부","시청","구청","도청","교육청"
+  ];
+  var GUIDE_URL="https://console.cloud.google.com/apis/library/youtube.googleapis.com";
+  function isInstitutional(v){
+    var hay=((v.channel||"")+" "+(v.title||"")).toLowerCase();
+    for(var i=0;i<INSTITUTIONAL.length;i++){ if(hay.indexOf(INSTITUTIONAL[i])>=0) return true; }
+    return false;
+  }
+
+  var store={get:function(k){try{return localStorage.getItem(k)}catch(e){return null}},
+             set:function(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+  try{ JSON.parse(store.get("sr_inst")||"[]").forEach(function(u){ if(INSTANCES.indexOf(u)<0) INSTANCES.unshift(u); }); }catch(e){}
+
+  var ytKey=store.get("sr_ytkey")||"";
+  var extType=store.get("sr_exttype")||"Instagram";
+  var extKey=store.get("sr_extkey")||"";
+
+  var state={period:"week",region:"KR",sort:"velocity",
+             ctype:(store.get("sr_ctype")||"shorts"),
+             indieOnly:(store.get("sr_indie")!=="0"),   /* v1.4 기본 켜짐(개인만) */
+             items:[],loading:false,dead:{},seq:0,
+             cur:-1,auto:true,ytReady:false,player:null,skipTimer:null,curAna:null};
+  function durOK(dur){ return state.ctype==="long" ? (dur>180 && dur<=5400) : (dur>0 && dur<=180); }
+
+  var $=function(id){return document.getElementById(id)};
+  var grid=$("grid"),empty=$("empty"),status=$("status"),dot=$("liveDot");
+
+  /* ── 유틸 ── */
+  function setStatus(msg){ status.textContent=msg; }
+  function isValidVideoId(id){ return /^[a-zA-Z0-9_-]{11}$/.test(String(id||"")); }
+  function fallbackDaysByPeriod(period){
+    if(period==="today")return 1;
+    if(period==="week")return 7;
+    if(period==="month")return 30;
+    return 7;
+  }
+
+  function tick(){var d=new Date();
+    $("stamp").textContent=d.getFullYear()+"."+String(d.getMonth()+1).padStart(2,"0")+"."+String(d.getDate()).padStart(2,"0")
+      +" "+String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0");}
+  tick();setInterval(tick,30000);
+
+  function fmt(n){
+    if(n==null||isNaN(n))return "—";
+    if(n>=1e8)return (n/1e8).toFixed(1).replace(/\.0$/,"")+"억";
+    if(n>=1e4)return (n/1e4>=100?Math.round(n/1e4):(n/1e4).toFixed(1).replace(/\.0$/,""))+"만";
+    if(n>=1e3)return (n/1e3).toFixed(1).replace(/\.0$/,"")+"천";
+    return String(Math.round(n));
+  }
+  function fmtDur(s){var m=Math.floor(s/60);return m+":"+String(s%60).padStart(2,"0")}
+  function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c]})}
+
+  function fetchT(url,ms){
+    return new Promise(function(res,rej){
+      var ctrl=new AbortController();
+      var t=setTimeout(function(){ctrl.abort();rej(new Error("timeout"))},ms);
+      fetch(url,{signal:ctrl.signal}).then(function(r){
+        clearTimeout(t);
+        if(!r.ok)return rej(new Error("HTTP "+r.status));
+        return r.json().then(res,rej);
+      },function(e){clearTimeout(t);rej(e)});
+    });
+  }
+
+  /* ── 무료 모드 (Invidious) ── */
+  function load(){
+    if(ytKey){ loadOfficial(); return; }
+    if(state.loading)return;
+    state.loading=true;$("refresh").disabled=true;
+    dot.className="live pulse";grid.innerHTML="";empty.style.display="none";
+    var mySeq=++state.seq;
+    var reqs=state.ctype==="long"
+      ? ["/api/v1/trending?region="+state.region]
+      : (state.region==="KR"?["#shorts","쇼츠"]:["#shorts"]).map(function(q){
+          return "/api/v1/search?q="+encodeURIComponent(q)+"&type=video&sort_by=view_count&date="+state.period+"&region="+state.region;
+        });
+    var alive=INSTANCES.filter(function(b){return !state.dead[b]});
+    if(alive.length===0){fail();return;}
+    var bi=0;
+    function tryBase(){
+      if(bi>=alive.length){fail();return;}
+      var base=alive[bi++];
+      setStatus("연결 시도 · "+base.replace("https://",""));
+      Promise.all(reqs.map(function(req){
+        return fetchT(base+req,9000);
+      })).then(function(results){
+        if(mySeq!==state.seq)return;
+        var seen={},items=[];
+        results.forEach(function(arr){
+          (arr||[]).forEach(function(v){
+            if(!isValidVideoId(v.videoId)||seen[v.videoId])return;   /* 3-1 videoId 검증 */
+            seen[v.videoId]=1;
+            var dur=v.lengthSeconds||0;
+            if(!durOK(dur))return;
+            var hay=((v.title||"")+" "+(v.author||"")).toLowerCase();
+            for(var i=0;i<BLACK.length;i++){if(hay.indexOf(BLACK[i])>=0)return;}
+            /* 3-2 published 없으면 기간값 fallback 으로 속도 과장 방지 */
+            var days=v.published
+              ? Math.max(0.15,(Date.now()/1000-v.published)/86400)
+              : fallbackDaysByPeriod(state.period);
+            items.push({id:v.videoId,title:v.title||"",channel:v.author||"",
+              views:v.viewCount||0,dur:dur,when:v.publishedText||"",
+              velocity:Math.round((v.viewCount||0)/days),
+              thumb:"https://i.ytimg.com/vi/"+v.videoId+"/hqdefault.jpg"});
+          });
+        });
+        if(items.length===0)throw new Error("empty");
+        state.items=items;
+        state.loading=false;$("refresh").disabled=false;
+        render();
+      }).catch(function(){
+        if(mySeq!==state.seq)return;
+        state.dead[base]=true;renderInstList();tryBase();
+      });
+    }
+    tryBase();
+  }
+  function parseISO(iso){
+    var m=/PT(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?/.exec(iso||"");
+    if(!m)return 0;
+    return (+m[1]||0)*3600+(+m[2]||0)*60+(+m[3]||0);
+  }
+  function agoTxt(iso){
+    var h=(Date.now()-new Date(iso).getTime())/36e5;
+    if(h<1)return Math.max(1,Math.round(h*60))+"분 전";
+    if(h<24)return Math.round(h)+"시간 전";
+    return Math.round(h/24)+"일 전";
+  }
+
+  /* ── 공식 API 모드 ── */
+  function loadOfficial(){
+    if(state.loading)return;
+    state.loading=true;$("refresh").disabled=true;
+    dot.className="live pulse";grid.innerHTML="";empty.style.display="none";
+    setStatus("공식 API 모드 · 검색 중…");
+    var daysMap={today:1,week:7,month:30};
+    var after=new Date(Date.now()-daysMap[state.period]*864e5).toISOString();
+    var sUrl="https://www.googleapis.com/youtube/v3/search"
+      +"?part=snippet&type=video&videoDuration="+(state.ctype==="long"?"medium":"short")+"&order=viewCount&maxResults=50"
+      +"&publishedAfter="+encodeURIComponent(after)
+      +"&regionCode="+state.region
+      +(state.region==="KR"?"&relevanceLanguage=ko":"")
+      +"&key="+encodeURIComponent(ytKey);
+    fetch(sUrl).then(function(r){return r.json()}).then(function(s){
+      if(s.error)throw s.error;
+      var ids=(s.items||[]).map(function(i){return i.id.videoId})
+        .filter(isValidVideoId);   /* 3-1 videoId 검증 */
+      if(!ids.length)throw {message:"결과 없음"};
+      return fetch("https://www.googleapis.com/youtube/v3/videos"
+        +"?part=snippet,statistics,contentDetails,status&id="+ids.join(",")
+        +"&key="+encodeURIComponent(ytKey)).then(function(r){return r.json()});
+    }).then(function(v){
+      if(v.error)throw v.error;
+      var items=(v.items||[]).map(function(x){
+        var dur=parseISO(x.contentDetails&&x.contentDetails.duration);
+        var views=+((x.statistics||{}).viewCount||0);
+        var days=Math.max(0.15,(Date.now()-new Date(x.snippet.publishedAt).getTime())/864e5);
+        return {id:x.id,title:x.snippet.title,channel:x.snippet.channelTitle,
+          views:views,dur:dur,when:agoTxt(x.snippet.publishedAt),
+          velocity:Math.round(views/days),
+          embeddable:!!(x.status&&x.status.embeddable),
+          thumb:"https://i.ytimg.com/vi/"+x.id+"/hqdefault.jpg"};
+      }).filter(function(x){
+        if(!isValidVideoId(x.id))return false;   /* 3-1 videoId 검증 */
+        if(!x.embeddable||!durOK(x.dur))return false;
+        var hay=(x.title+" "+x.channel).toLowerCase();
+        for(var i=0;i<BLACK.length;i++){if(hay.indexOf(BLACK[i])>=0)return false;}
+        return true;
+      });
+      state.items=items;
+      state.loading=false;$("refresh").disabled=false;
+      render();
+      setStatus(status.textContent+" · 공식 API 모드");
+    }).catch(function(err){
+      state.loading=false;$("refresh").disabled=false;
+      dot.className="live";
+      var raw=JSON.stringify(err||{});
+      var notEnabled=/accessNotConfigured|has not been used|is disabled/i.test(raw);
+      var quota=/quota/i.test(raw);
+      var badKey=/API key not valid|keyInvalid/i.test(raw);
+      setStatus("공식 API 실패");
+      empty.style.display="block";
+      empty.innerHTML="<strong>"
+        +(notEnabled?"키는 맞지만 이 키의 프로젝트에 YouTube Data API v3가 꺼져 있습니다."
+          :quota?"오늘 쿼터를 다 썼습니다 (리셋: 한국시간 오후 4~5시경)."
+          :badKey?"키가 유효하지 않습니다."
+          :"데이터를 가져오지 못했습니다.")+"</strong><br>"
+        +(notEnabled?'AI 스튜디오에서 만든 키가 흔히 이 상태입니다 → <a href="'+GUIDE_URL+'" target="_blank" rel="noopener" style="text-decoration:underline">여기서 YouTube Data API v3 사용 설정</a> 후 새로고침.'
+          :esc((err&&err.message)||""))
+        +'<br><button class="add" id="clearKey" style="margin-top:10px">키 지우고 무료 모드로</button>';
+      var cb=$("clearKey");
+      if(cb)cb.addEventListener("click",function(){
+        ytKey="";store.set("sr_ytkey","");$("ytKey").value="";load();
+      });
+    });
+  }
+
+  /* 3-4 실패 상태 — 4가지 선택지 */
+  function fail(){
+    state.loading=false;$("refresh").disabled=false;
+    dot.className="live";
+    setStatus("모든 데이터 소스 연결 실패");
+    empty.style.display="block";
+    empty.innerHTML="<strong>공개 인스턴스에 연결하지 못했습니다.</strong><br>다음 중 하나를 시도하세요."
+      +'<div class="fail-opts">'
+      +'<button class="add" id="failRefresh">↻ 새로고침</button>'
+      +'<button class="add" id="failInst">＋ 인스턴스 추가</button>'
+      +'<button class="add k" id="failKey">🔑 API 키 사용</button>'
+      +'<a class="add" href="'+GUIDE_URL+'" target="_blank" rel="noopener">📖 키 발급 가이드 열기</a>'
+      +'</div>';
+    var fr=$("failRefresh"),fi=$("failInst"),fk=$("failKey");
+    if(fr)fr.addEventListener("click",function(){state.dead={};renderInstList();load();});
+    if(fi)fi.addEventListener("click",function(){
+      var p=document.querySelector("details.panel");if(p)p.open=true;
+      var ii=$("instInput");if(ii){ii.scrollIntoView({behavior:"smooth",block:"center"});ii.focus();}
+    });
+    if(fk)fk.addEventListener("click",function(){
+      var k=$("ytKey");if(k){k.scrollIntoView({behavior:"smooth",block:"center"});k.focus();}
+    });
+  }
+
+  function sorted(){
+    var arr=state.items.slice();
+    if(state.indieOnly) arr=arr.filter(function(v){return !isInstitutional(v)});
+    arr.sort(state.sort==="velocity"
+      ?function(a,b){return b.velocity-a.velocity}
+      :function(a,b){return b.views-a.views});
+    return arr.slice(0,48);
+  }
+
+  /* ── 카드 렌더 (호버 액션 포함) ── */
+  function render(){
+    var items=sorted();
+    dot.className="live ok";
+    setStatus(items.length+"개 · "+(state.ctype==="long"?"롱폼":"숏츠")
+      +" · "+(state.sort==="velocity"?"속도순":"조회수순")
+      +" · "+({today:"오늘",week:"이번 주",month:"이번 달"})[state.period]
+      +(state.indieOnly?" · 개인만":""));
+    if(items.length===0){
+      empty.style.display="block";
+      empty.innerHTML="<strong>표시할 영상이 없습니다.</strong><br>"
+        +(state.indieOnly?"‘개인만’ 필터가 전부 걸러냈을 수 있어요 — 체크 해제해 보거나 ":"")
+        +"기간을 넓혀보세요.";
+      return;
+    }
+    empty.style.display="none";
+    var savedSet=savedIdSet();
+    grid.innerHTML=items.map(function(v,idx){
+      var isSaved=savedSet[v.id];
+      return '<div class="card" data-idx="'+idx+'" role="button" tabindex="0" aria-label="'+esc(v.title)+' 재생">'
+        +'<span class="thumb">'
+          +'<img loading="lazy" src="'+v.thumb+'" alt="" onerror="this.onerror=null;this.src=\'https://i.ytimg.com/vi/'+v.id+'/mqdefault.jpg\'">'
+          +'<span class="rank'+(idx<3?" top":"")+'">'+(idx+1)+'위</span>'
+          +'<span class="dur">'+fmtDur(v.dur)+'</span>'
+          +'<span class="playhint"><span>▶</span></span>'
+          +'<span class="card-actions">'
+            +'<button type="button" data-action="play">▶ 재생</button>'
+            +'<button type="button" data-action="open">↗ 원본</button>'
+            +'<button type="button" data-action="copy">⧉ 제목</button>'
+            +'<button type="button" data-action="save"'+(isSaved?' class="saved"':'')+'>★ '+(isSaved?"저장됨":"저장")+'</button>'
+            +'<button type="button" data-action="analyze">분석</button>'
+          +'</span>'
+        +'</span>'
+        +'<span class="body">'
+          +'<span class="title">'+esc(v.title)+'</span>'
+          +'<span class="meta">'+esc(v.channel)+' · '+esc(v.when)+'</span>'
+          +'<span class="nums"><span class="velo">'+fmt(v.velocity)+'<small>회/일</small></span>'
+          +'<span class="views">'+fmt(v.views)+'</span></span>'
+        +'</span>'
+      +'</div>';
+    }).join("");
+  }
+
+  /* 카드 이벤트 위임 */
+  grid.addEventListener("click",function(e){
+    var card=e.target.closest(".card");if(!card)return;
+    var idx=+card.dataset.idx, v=sorted()[idx];if(!v)return;
+    var btn=e.target.closest("button[data-action]");
+    if(btn){ e.stopPropagation(); cardAction(btn.dataset.action,v,idx,btn); return; }
+    openTheater(idx);
+  });
+  grid.addEventListener("keydown",function(e){
+    var card=e.target.closest(".card");
+    if(!card||e.target!==card)return;
+    if(e.key==="Enter"||e.key===" "){ e.preventDefault(); openTheater(+card.dataset.idx); }
+  });
+
+  function cardAction(a,v,idx,btn){
+    if(a==="play"){ openTheater(idx); }
+    else if(a==="open"){ window.open((state.ctype==="long"?"https://www.youtube.com/watch?v=":"https://www.youtube.com/shorts/")+v.id,"_blank","noopener"); }
+    else if(a==="copy"){ copyText(v.title,"제목 복사 완료"); }
+    else if(a==="save"){
+      if(saveIdea(v)){ setStatus("★ 아이디어 저장됨 · 총 "+loadIdeas().length+"개");
+        if(btn){btn.textContent="★ 저장됨";btn.classList.add("saved");} }
+      else setStatus("이미 저장된 아이디어입니다");
+    }
+    else if(a==="analyze"){ openAnalysis(v); }
+  }
+
+  function copyText(t,okMsg){
+    var done=function(){setStatus(okMsg||"복사 완료")};
+    if(navigator.clipboard&&navigator.clipboard.writeText){
+      navigator.clipboard.writeText(t).then(done,function(){fallbackCopy(t);done();});
+    }else{fallbackCopy(t);done();}
+  }
+  function fallbackCopy(t){
+    try{var ta=document.createElement("textarea");ta.value=t;ta.style.position="fixed";ta.style.opacity="0";
+      document.body.appendChild(ta);ta.select();document.execCommand("copy");document.body.removeChild(ta);}catch(e){}
+  }
+
+  /* ── 시청 (임베드 차단 영상은 자동 스킵) ── */
+  var theater=$("theater");
+  window.onYouTubeIframeAPIReady=function(){state.ytReady=true};
+  (function(){var s=document.createElement("script");s.src="https://www.youtube.com/iframe_api";document.head.appendChild(s);})();
+
+  function openTheater(idx){state.cur=idx;theater.classList.add("open");document.body.style.overflow="hidden";playCur();}
+  function closeTheater(){
+    theater.classList.remove("open");document.body.style.overflow="";
+    if(state.player&&state.player.destroy){try{state.player.destroy()}catch(e){}state.player=null;}
+    var stage=theater.querySelector(".stage");
+    var old=$("playerHost");if(old)old.remove();
+    var host=document.createElement("div");host.id="playerHost";
+    stage.insertBefore(host,stage.firstChild);
+  }
+  function playCur(){
+    var items=sorted(),v=items[state.cur];
+    if(!v)return;
+    $("tTitle").textContent=v.title;
+    $("tMeta").textContent=v.channel+" · "+fmt(v.views)+"회";
+    $("tCount").textContent=(state.cur+1)+" / "+items.length;
+    if(state.player&&state.player.destroy){try{state.player.destroy()}catch(e){}state.player=null;}
+    var host=$("playerHost");
+    if(state.ytReady&&window.YT&&YT.Player){
+      state.player=new YT.Player(host,{
+        videoId:v.id,
+        playerVars:{autoplay:1,rel:0,playsinline:1,modestbranding:1},
+        events:{
+          onStateChange:function(e){if(e.data===YT.PlayerState.ENDED&&state.auto)next();},
+          onError:function(){ setStatus("재생 불가 영상 자동 스킵"); setTimeout(next,600); }
+        }
+      });
+    }else{
+      host.outerHTML='<iframe id="playerHost" src="https://www.youtube-nocookie.com/embed/'+v.id
+        +'?autoplay=1&rel=0&playsinline=1" allow="autoplay; encrypted-media" allowfullscreen></iframe>';
+    }
+  }
+  function next(){var n=sorted().length;if(state.cur<n-1){state.cur++;playCur();}}
+  function prev(){if(state.cur>0){state.cur--;playCur();}}
+
+  $("tClose").addEventListener("click",closeTheater);
+  $("tNext").addEventListener("click",next);
+  $("tPrev").addEventListener("click",prev);
+  $("tAuto").addEventListener("click",function(){
+    state.auto=!state.auto;
+    $("tAuto").classList.toggle("on",state.auto);
+  });
+  document.addEventListener("keydown",function(e){
+    if(theater.classList.contains("open")){
+      if(e.key==="Escape")closeTheater();
+      if(e.key==="ArrowRight"||e.key==="ArrowDown")next();
+      if(e.key==="ArrowLeft"||e.key==="ArrowUp")prev();
+      return;
+    }
+    if($("analysisModal").classList.contains("open")&&e.key==="Escape")closeAnalysis();
+  });
+  $("playAll").addEventListener("click",function(){if(state.items.length)openTheater(0)});
+
+  /* ═══════════ 저장한 아이디어 보드 ═══════════ */
+  var IDEA_KEY="sr_saved_ideas";
+  function loadIdeas(){ try{return JSON.parse(store.get(IDEA_KEY)||"[]")||[]}catch(e){return []} }
+  function persistIdeas(a){ store.set(IDEA_KEY,JSON.stringify(a)); }
+  function savedIdSet(){ var s={};loadIdeas().forEach(function(x){s[x.id]=1});return s; }
+
+  function saveIdea(v,analysis){
+    var ideas=loadIdeas();
+    if(ideas.some(function(x){return x.id===v.id})){
+      if(analysis){ /* 이미 있으면 분석만 갱신 */
+        ideas=ideas.map(function(x){return x.id===v.id?Object.assign({},x,{analysis:analysis}):x});
+        persistIdeas(ideas);renderIdeas();
+      }
+      return false;
+    }
+    ideas.unshift({
+      id:v.id, title:v.title||"", channel:v.channel||"",
+      views:v.views||0, velocity:v.velocity||0, dur:v.dur||0, when:v.when||"",
+      savedAt:new Date().toISOString(), note:"", tags:[], analysis:analysis||null
+    });
+    persistIdeas(ideas);renderIdeas();
+    return true;
+  }
+  function deleteIdea(id){
+    persistIdeas(loadIdeas().filter(function(x){return x.id!==id}));
+    renderIdeas();
+    render(); /* 카드의 '저장됨' 표시 갱신 */
+  }
+  function ideaToVideo(x){
+    return {id:x.id,title:x.title,channel:x.channel,views:x.views,velocity:x.velocity,dur:x.dur,when:x.when,thumb:"https://i.ytimg.com/vi/"+x.id+"/hqdefault.jpg"};
+  }
+
+  function renderIdeas(){
+    var ideas=loadIdeas();
+    $("ideaCount").textContent=ideas.length;
+    var list=$("ideaList");
+    if(ideas.length===0){
+      list.innerHTML='<div class="board-empty">아직 저장한 아이디어가 없습니다.<br>위 쇼츠 카드에 마우스를 올려 <b style="color:var(--save)">★ 저장</b>을 누르면 여기에 모입니다.</div>';
+      return;
+    }
+    list.innerHTML=ideas.map(function(x){
+      var d=new Date(x.savedAt);
+      var day=isNaN(d)?"":(d.getFullYear()+"."+String(d.getMonth()+1).padStart(2,"0")+"."+String(d.getDate()).padStart(2,"0"));
+      return '<div class="idea" data-id="'+esc(x.id)+'">'
+        +'<div class="idea-title">'+esc(x.title||"(제목 없음)")+'</div>'
+        +'<div class="idea-meta">'+esc(x.channel||"—")
+          +' · 조회 '+fmt(x.views)+' · <span class="v">'+fmt(x.velocity)+'회/일</span>'
+          +(day?' · 저장 '+day:'')+(x.analysis?' · <span style="color:var(--ana)">분석됨</span>':'')+'</div>'
+        +'<input class="idea-note" data-f="note" placeholder="메모..." value="'+esc(x.note||"")+'">'
+        +'<input class="idea-tags" data-f="tags" placeholder="태그 (쉼표로 구분)" value="'+esc((x.tags||[]).join(", "))+'">'
+        +'<div class="idea-btns">'
+          +'<button type="button" data-iact="open">↗ 원본</button>'
+          +'<button type="button" data-iact="analyze">분석</button>'
+          +'<button type="button" data-iact="convert">내 콘텐츠로 변환</button>'
+          +'<button type="button" data-iact="del">삭제</button>'
+        +'</div>'
+      +'</div>';
+    }).join("");
+  }
+
+  $("ideaList").addEventListener("click",function(e){
+    var btn=e.target.closest("button[data-iact]");if(!btn)return;
+    var wrap=e.target.closest(".idea");if(!wrap)return;
+    var id=wrap.dataset.id;
+    var x=loadIdeas().filter(function(i){return i.id===id})[0];if(!x)return;
+    var a=btn.dataset.iact;
+    if(a==="open"){ window.open("https://www.youtube.com/watch?v="+id,"_blank","noopener"); }
+    else if(a==="analyze"){ openAnalysis(ideaToVideo(x)); }
+    else if(a==="convert"){ openAnalysis(ideaToVideo(x),"convert"); }
+    else if(a==="del"){ deleteIdea(id); setStatus("아이디어 삭제됨 · 총 "+loadIdeas().length+"개"); }
+  });
+  $("ideaList").addEventListener("change",function(e){
+    var inp=e.target.closest("input[data-f]");if(!inp)return;
+    var wrap=e.target.closest(".idea");if(!wrap)return;
+    var id=wrap.dataset.id, f=inp.dataset.f;
+    var ideas=loadIdeas().map(function(x){
+      if(x.id!==id)return x;
+      if(f==="note")x.note=inp.value;
+      else if(f==="tags")x.tags=inp.value.split(",").map(function(s){return s.trim()}).filter(Boolean);
+      return x;
+    });
+    persistIdeas(ideas);
+    setStatus("저장됨");
+  });
+
+  $("exportIdeas").addEventListener("click",exportCSV);
+  $("clearIdeas").addEventListener("click",function(){
+    if(!loadIdeas().length){setStatus("삭제할 아이디어가 없습니다");return;}
+    if(confirm("저장한 아이디어를 전부 삭제할까요? 되돌릴 수 없습니다.")){
+      persistIdeas([]);renderIdeas();render();setStatus("아이디어 전체 삭제됨");
+    }
+  });
+
+  function csvCell(v){ v=String(v==null?"":v); return /[",\n\r]/.test(v)?('"'+v.replace(/"/g,'""')+'"'):v; }
+  function exportCSV(){
+    var ideas=loadIdeas();
+    if(!ideas.length){setStatus("내보낼 아이디어가 없습니다");return;}
+    var cols=["id","title","channel","views","velocity","duration","when","savedAt","note","tags","url"];
+    var rows=[cols.join(",")];
+    ideas.forEach(function(x){
+      rows.push([x.id,x.title,x.channel,x.views,x.velocity,x.dur,x.when,x.savedAt,
+        x.note||"",(x.tags||[]).join("|"),"https://www.youtube.com/watch?v="+x.id].map(csvCell).join(","));
+    });
+    var d=new Date();
+    var ymd=d.getFullYear()+String(d.getMonth()+1).padStart(2,"0")+String(d.getDate()).padStart(2,"0");
+    var blob=new Blob(["﻿"+rows.join("\r\n")],{type:"text/csv;charset=utf-8;"});
+    var url=URL.createObjectURL(blob);
+    var a=document.createElement("a");a.href=url;a.download="shorts-radar-ideas-"+ymd+".csv";
+    document.body.appendChild(a);a.click();document.body.removeChild(a);
+    setTimeout(function(){URL.revokeObjectURL(url)},1000);
+    setStatus("CSV 내보내기 완료 · "+ideas.length+"개");
+  }
+
+  /* ═══════════ 규칙 기반 패턴 분석 ═══════════ */
+  var PATTERN={
+    "질문형":"질문·의문으로 호기심을 자극 → 답을 보려면 끝까지 시청하게 만드는 구조",
+    "숫자형":"숫자로 정보량·구체성을 약속(예: 3가지·100만원) → 리스트형 기대감을 만드는 구조",
+    "비교형":"A vs B 대립 구도 → 어느 쪽이 이기나 궁금하게 만드는 구조",
+    "충격형":"강한 감정어(대박·소름·미쳤)로 클릭 유도 → 초반 3초 임팩트가 핵심",
+    "방법형":"How-to 약속 → 실용 정보 기대, 저장·공유율이 높은 구조",
+    "후기형":"직접 경험(해봄·써봄)으로 신뢰·대리체험 유도",
+    "기타":"뚜렷한 후킹 패턴이 약함 → 첫 3초 훅을 새로 설계할 여지가 큼"
+  };
+  var USE={
+    "질문형":"같은 질문 형식을 내 분야에 대입 → 시청자가 궁금해할 '진짜?' 포인트 하나를 초반에 던진다.",
+    "숫자형":"숫자 약속(N가지·N초·N만원)을 그대로 차용하되 내 주제의 리스트로 재구성한다.",
+    "비교형":"내 분야의 대표적인 A vs B 대립쌍을 찾아 승부 구도로 만든다.",
+    "충격형":"과장 없이도 임팩트를 줄 수 있는 내 소재의 '의외의 사실'을 3초 안에 배치한다.",
+    "방법형":"내가 잘 아는 how-to를 30초 안에 끝나는 단계로 압축한다. 저장 유도 문구를 넣는다.",
+    "후기형":"내가 실제로 써보고·해본 것을 솔직한 톤으로. 신뢰가 최대 무기다.",
+    "기타":"원본의 편집 리듬·자막 타이밍만 벤치마킹하고 훅은 새로 설계한다."
+  };
+  var ANGLE={
+    "질문형":"'{t}'를 내 분야의 흔한 오해로 바꿔 '사실은 반대다' 각도로",
+    "숫자형":"'{t}'를 내 주제의 'N가지 핵심' 리스트로 재구성",
+    "비교형":"'{t}' 구도를 내 분야의 A vs B 실전 비교로",
+    "충격형":"'{t}'의 놀라움을 내 소재의 검증된 의외 사실로 대체",
+    "방법형":"'{t}'를 따라 하기 쉬운 3단계 실전 가이드로",
+    "후기형":"'{t}'를 내 직접 경험 후기(전·후 비교 포함)로",
+    "기타":"'{t}'의 소재만 참고하고 훅·구성은 새로 설계"
+  };
+  var SEED={
+    "질문형":{a:"'{t}, 진짜 그럴까?' 질문 던지기",b:"흔한 통념 제시 → '근데 아니다' 반전 예고",c:"핵심 답과 근거 공개",d:"'너는 어떻게 생각해?' 댓글 유도"},
+    "숫자형":{a:"'{t} 딱 3가지' 숫자로 선언",b:"1번 항목 — 가장 강한 것 먼저",c:"2·3번 빠르게 연속 제시",d:"'저장해두고 써먹어' CTA"},
+    "비교형":{a:"'A vs B, {t}' 대결 구도 선언",b:"A의 장점 3초 요약",c:"B의 반격 → 승부 포인트",d:"'너의 선택은?' 투표 유도"},
+    "충격형":{a:"'{t}' 의외의 사실 3초 훅",b:"왜 그런지 배경 설명",c:"결정적 근거·증거 공개",d:"'몰랐으면 공유' CTA"},
+    "방법형":{a:"'{t} 하는 법' 결과부터 보여주기",b:"1단계 시연",c:"2·3단계 압축 시연",d:"'저장 필수' 마무리"},
+    "후기형":{a:"'{t} 직접 해봤다' 선언 + 첫인상",b:"과정에서 겪은 반전",c:"솔직한 결론(장·단점)",d:"'추천? 비추?' 한 줄 평 + CTA"},
+    "기타":{a:"강한 비주얼·질문으로 3초 훅 새로 설계",b:"핵심 내용 전개",c:"클라이맥스·반전",d:"명확한 CTA"}
+  };
+  var BOARD={
+    "질문형":["질문 자막 + 궁금증 유발 표정/장면","통념을 보여주는 B롤","반전 근거 클로즈업","핵심 답 자막 강조","댓글 유도 엔딩 카드"],
+    "숫자형":["'3가지' 큰 숫자 타이틀 컷","1번 항목 시연","2번 항목 시연","3번 항목 시연","저장 유도 엔딩"],
+    "비교형":["A vs B 분할 화면 타이틀","A 클로즈업 + 장점 자막","B 클로즈업 + 반격 자막","승부 포인트 강조 컷","투표 유도 엔딩"],
+    "충격형":["충격 사실 대형 자막 훅","배경 설명 B롤","증거·근거 클로즈업","반응/결과 컷","공유 유도 엔딩"],
+    "방법형":["완성 결과 미리보기 컷","1단계 손동작 클로즈업","2단계 시연","3단계 + 완성","저장 유도 엔딩 카드"],
+    "후기형":["'해봤다' 선언 + 첫 장면","과정 타임랩스/B롤","반전 순간 클로즈업","솔직 결론 토킹헤드","한줄평 + CTA 엔딩"],
+    "기타":["새 훅 컷(강한 비주얼)","내용 전개 컷","보조 근거 컷","클라이맥스 컷","CTA 엔딩 컷"]
+  };
+  var TITLES={
+    "질문형":["왜 아직도 {t}?","{t}, 진짜일까?","아무도 안 알려주는 {t}","{t} 이거 실화임?","{t}, 사실은 반대였다"],
+    "숫자형":["{t} 딱 3가지","{t} 90%가 모르는 5가지","단 10초, {t} 정리","{t} TOP 3","{t} 이거 하나면 끝"],
+    "비교형":["{t} A vs B 끝장 비교","{t}, 뭐가 더 좋을까","{t} 차이 3초 정리","{t} 승자는?","{t} 이거 vs 저거"],
+    "충격형":["{t} 이거 실화냐","{t} 보고 소름 돋음","{t}, 아무도 몰랐던 사실","{t} 미쳤다 진짜","알고 나면 못 잊는 {t}"],
+    "방법형":["{t} 하는 법 (10초)","{t} 이렇게만 하세요","초보도 되는 {t}","{t} 꿀팁 3개","{t}, 저장 필수"],
+    "후기형":["{t} 직접 해봤다","{t} 솔직 후기","{t} 써본 결과","{t} 3일 해보니","{t}, 추천? 비추?"],
+    "기타":["{t} 이거 아세요?","3초 만에 {t}","{t}, 이게 진짜다","{t} 총정리","{t} 핵심만"]
+  };
+
+  function cleanTopic(t){
+    return String(t||"").replace(/#\S+/g,"").replace(/[\[\]{}()|<>]/g," ")
+      .replace(/[▶★⧉↗✔️✅🔥]/g,"").replace(/\s+/g," ").trim().slice(0,40);
+  }
+  function detectHook(t){   /* 6-2 규칙 순서 그대로 */
+    var s=String(t||"");
+    if(/\?|왜|어떻게|어케|뭐|무엇|진짜/.test(s))return "질문형";
+    if(/[0-9]|한|두|세|네|다섯|열/.test(s)&&/[0-9]/.test(s))return "숫자형";
+    if(/vs|비교|차이/i.test(s))return "비교형";
+    if(/충격|소름|대박|미쳤|미친|역대급|실화|레전드/.test(s))return "충격형";
+    if(/방법|하는\s?법|하는법|꿀팁|팁|노하우/.test(s))return "방법형";
+    if(/후기|해봄|써봄|먹어봄|가봄|리뷰|해봤|써봤/.test(s))return "후기형";
+    return "기타";
+  }
+  function fill(s,t){ return String(s).replace(/\{t\}/g,t); }
+
+  function generateAnalysis(v){
+    var hook=detectHook(v.title);
+    var topic=cleanTopic(v.title)||"이 주제";
+    var seed=SEED[hook];
+    return {
+      hookType:hook,
+      topicGuess:cleanTopic(v.title)||"(제목에서 추정하기 어려움)",
+      titlePattern:PATTERN[hook],
+      creatorUse:USE[hook],
+      remakeAngle:fill(ANGLE[hook],topic),
+      scriptSeed:{a:fill(seed.a,topic),b:fill(seed.b,topic),c:fill(seed.c,topic),d:fill(seed.d,topic)},
+      storyboard:BOARD[hook].map(function(s){return fill(s,topic)}),
+      titleIdeas:TITLES[hook].map(function(s){return fill(s,topic)})
+    };
+  }
+
+  function convertTemplate(v,a){
+    return [
+      "[벤치마킹 원본]",
+      "제목: "+(v.title||""),
+      "채널: "+(v.channel||""),
+      "조회수: "+fmt(v.views),
+      "속도: "+fmt(v.velocity)+"회/일",
+      "",
+      "[패턴 분석]",
+      "후킹 유형: "+a.hookType,
+      "제목 구조: "+a.titlePattern,
+      "주제 추정: "+a.topicGuess,
+      "",
+      "[내 콘텐츠 변환]",
+      "새 주제: "+a.remakeAngle,
+      "새 제목 후보 5개:",
+      "1. "+a.titleIdeas[0],
+      "2. "+a.titleIdeas[1],
+      "3. "+a.titleIdeas[2],
+      "4. "+a.titleIdeas[3],
+      "5. "+a.titleIdeas[4],
+      "",
+      "[15초 쇼츠 대본]",
+      "0~3초: "+a.scriptSeed.a,
+      "3~8초: "+a.scriptSeed.b,
+      "8~13초: "+a.scriptSeed.c,
+      "13~15초: "+a.scriptSeed.d,
+      "",
+      "[5컷 스토리보드]",
+      "CUT 1: "+a.storyboard[0],
+      "CUT 2: "+a.storyboard[1],
+      "CUT 3: "+a.storyboard[2],
+      "CUT 4: "+a.storyboard[3],
+      "CUT 5: "+a.storyboard[4],
+      "",
+      "[제작 메모]",
+      "촬영/이미지 방향: "+a.creatorUse,
+      "주의할 점: 원본을 베끼지 말고 훅·구성만 벤치마킹. 첫 3초 안에 "+a.hookType.replace("형","")+" 훅이 걸려야 함."
+    ].join("\n");
+  }
+
+  function analysisText(v,a){
+    return [
+      "제목: "+(v.title||""),
+      "채널: "+(v.channel||"")+" · 조회 "+fmt(v.views)+" · 속도 "+fmt(v.velocity)+"회/일",
+      "",
+      "후킹 유형: "+a.hookType,
+      "주제 추정: "+a.topicGuess,
+      "제목 구조: "+a.titlePattern,
+      "벤치마킹 포인트: "+a.creatorUse,
+      "변환 각도: "+a.remakeAngle
+    ].join("\n");
+  }
+
+  var modal=$("analysisModal");
+  function openAnalysis(v,mode){
+    var a=generateAnalysis(v);
+    state.curAna={v:v,a:a,convert:convertTemplate(v,a),analysis:analysisText(v,a)};
+    $("analysisTitle").textContent=v.title||"(제목 없음)";
+    $("analysisSub").textContent=(v.channel||"—")+" · 조회 "+fmt(v.views)+" · 속도 "+fmt(v.velocity)+"회/일";
+    $("analysisBody").innerHTML=
+      '<div class="ana-grid">'
+      +'<div class="ana-row"><span class="k">후킹 유형</span><span class="val"><span class="ana-chip">'+esc(a.hookType)+'</span></span></div>'
+      +'<div class="ana-row"><span class="k">주제 추정</span><span class="val">'+esc(a.topicGuess)+'</span></div>'
+      +'<div class="ana-row"><span class="k">제목 구조</span><span class="val">'+esc(a.titlePattern)+'</span></div>'
+      +'<div class="ana-row"><span class="k">벤치마킹 포인트</span><span class="val">'+esc(a.creatorUse)+'</span></div>'
+      +'<div class="ana-row"><span class="k">변환 각도</span><span class="val">'+esc(a.remakeAngle)+'</span></div>'
+      +'</div>'
+      +'<div class="convert-wrap"><div class="k">▼ 내 콘텐츠로 변환 (제목 후보 · 15초 대본 · 5컷 스토리보드)</div>'
+      +'<pre id="convertPre">'+esc(state.curAna.convert)+'</pre></div>';
+    modal.classList.add("open");document.body.style.overflow="hidden";
+    if(mode==="convert"){ var pre=$("convertPre"); if(pre)pre.scrollIntoView({block:"nearest"}); }
+  }
+  function closeAnalysis(){ modal.classList.remove("open");document.body.style.overflow="";state.curAna=null; }
+  $("analysisClose").addEventListener("click",closeAnalysis);
+  modal.addEventListener("click",function(e){ if(e.target===modal)closeAnalysis(); });
+  $("copyAnalysis").addEventListener("click",function(){ if(state.curAna)copyText(state.curAna.analysis,"분석 복사 완료"); });
+  $("copyConvert").addEventListener("click",function(){ if(state.curAna)copyText(state.curAna.convert,"변환 템플릿 복사 완료"); });
+  $("saveAnalysis").addEventListener("click",function(){
+    if(!state.curAna)return;
+    var v=state.curAna.v;
+    if(saveIdea(v,state.curAna.a)){ setStatus("★ 분석과 함께 저장됨 · 총 "+loadIdeas().length+"개"); render(); }
+    else{ /* 이미 있으면 분석만 갱신됨 */ setStatus("기존 아이디어에 분석을 저장했습니다"); }
+  });
+
+  /* ── 데이터 소스 관리 ── */
+  function renderInstList(){
+    $("instList").innerHTML=INSTANCES.map(function(u){
+      return '<span class="'+(state.dead[u]?"dead":"")+'">'+u.replace("https://","")+'</span>';
+    }).join("");
+  }
+  renderInstList();
+  $("instAdd").addEventListener("click",function(){
+    var v=$("instInput").value.trim().replace(/\/+$/,"");
+    if(!/^https:\/\/.+/.test(v)){$("instInput").focus();return;}
+    if(INSTANCES.indexOf(v)<0)INSTANCES.unshift(v);
+    var saved=[];try{saved=JSON.parse(store.get("sr_inst")||"[]")}catch(e){}
+    if(saved.indexOf(v)<0){saved.unshift(v);store.set("sr_inst",JSON.stringify(saved));}
+    delete state.dead[v];$("instInput").value="";
+    renderInstList();load();
+  });
+
+  /* ── 컨트롤 ── */
+  $("period").addEventListener("change",function(e){state.period=e.target.value;load()});
+  if(ytKey)$("ytKey").value=ytKey;
+  $("extType").value=extType;
+  if(extKey)$("extKey").value=extKey;
+  $("keySave").addEventListener("click",function(){
+    ytKey=$("ytKey").value.trim();store.set("sr_ytkey",ytKey);
+    extType=$("extType").value;store.set("sr_exttype",extType);
+    extKey=$("extKey").value.trim();store.set("sr_extkey",extKey);
+    setStatus("키 저장됨 · "+(ytKey?"공식 API 모드로 전환":"무료 인스턴스 모드"));
+    load();
+  });
+  $("keyClear").addEventListener("click",function(){
+    ytKey="";extKey="";
+    store.set("sr_ytkey","");store.set("sr_extkey","");
+    $("ytKey").value="";$("extKey").value="";
+    setStatus("저장된 키를 삭제했습니다 · 무료 모드");
+    load();
+  });
+  $("region").addEventListener("change",function(e){state.region=e.target.value;load()});
+  $("sort").addEventListener("change",function(e){state.sort=e.target.value;if(state.items.length)render();else load()});
+  /* v1.4: 형식(숏츠/롱폼) + 개인만 필터 */
+  $("ctype").value=state.ctype;
+  document.body.classList.toggle("long",state.ctype==="long");
+  $("ctype").addEventListener("change",function(e){state.ctype=e.target.value;store.set("sr_ctype",state.ctype);document.body.classList.toggle("long",state.ctype==="long");load();});
+  $("indieOnly").checked=state.indieOnly;
+  $("indieOnly").addEventListener("change",function(e){state.indieOnly=e.target.checked;store.set("sr_indie",state.indieOnly?"1":"0");if(state.items.length)render();else load();});
+  $("refresh").addEventListener("click",function(){state.dead={};renderInstList();load()});
+
+  /* ── 시작 ── */
+  renderIdeas();
+  load();
+})();
+</script>
+</body>
+</html>
