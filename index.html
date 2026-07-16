@@ -457,6 +457,7 @@
     var after=new Date(Date.now()-daysMap[state.period]*864e5).toISOString();
     var sUrl="https://www.googleapis.com/youtube/v3/search"
       +"?part=snippet&type=video&videoDuration="+(state.ctype==="long"?"medium":"short")+"&order=viewCount&maxResults=50"
+      +"&q="+encodeURIComponent(state.ctype==="long"?(state.region==="KR"?"영상":"video"):"#Shorts")
       +"&publishedAfter="+encodeURIComponent(after)
       +"&regionCode="+state.region
       +(state.region==="KR"?"&relevanceLanguage=ko":"")
